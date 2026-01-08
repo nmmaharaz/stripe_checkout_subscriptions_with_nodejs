@@ -22,7 +22,8 @@ app.get('/subscribe', async (req, res) => {
                         product_data: {
                             name: 'Fixed Payment Product',
                         },
-                        unit_amount: 500, // $50 = 5000 cents
+                        unit_amount: 500, 
+                        // $50 = 5000 cents
                     },
                     quantity: 1,
                 }
