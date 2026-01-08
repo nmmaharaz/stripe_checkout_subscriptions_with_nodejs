@@ -11,40 +11,32 @@ app.get('/', async (req, res) => {
 })
 
 app.get('/subscribe', async (req, res) => {
-    const plan = req.query.plan
+    try {
+        const session = await stripe.checkout.sessions.create({
+            mode: 'payment',
+            payment_method_types: ['card'],
+            line_items: [
+                {
+                    price_data: {
+                        currency: 'usd',
+                        product_data: {
+                            name: 'Fixed Payment Product',
+                        },
+                        unit_amount: 500, // $50 = 5000 cents
+                    },
+                    quantity: 1,
+                }
+            ],
+            success_url: `${process.env.BASE_URL}/success`,
+            cancel_url: `${process.env.BASE_URL}/cancel`,
+        })
 
-    if (!plan) {
-        return res.send('Subscription plan not found')
+        res.redirect(session.url)
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Payment failed')
     }
 
-    let priceId
-
-    switch (plan.toLowerCase()) {
-        case 'starter': 
-            priceId = 'your_price_id_starter'
-            break
-
-        case 'pro':
-            priceId = 'your_price_id_pro'
-            break
-
-        default:
-            return res.send('Subscription plan not found')
-    }
-
-    const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        line_items: [
-            {
-                price: priceId,
-                quantity: 1
-            }
-        ],
-        success_url: `${process.env.BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.BASE_URL}/cancel`
-    })
-
-    res.redirect(session.url)
 })
 
 app.get('/success', async (req, res) => {
@@ -67,6 +59,7 @@ app.get('/customers/:customerId', async (req, res) => {
 })
 
 app.post('/webhook', express.raw({type: 'application/json'}), (req, res) => {
+    console.log("Hellow")
     const sig = req.headers['stripe-signature'];
   
     let event;
